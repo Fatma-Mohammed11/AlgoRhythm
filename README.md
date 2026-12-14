@@ -21,5 +21,3 @@ The project allows users to:
 - Data Structures
 - File Handling
 
-## Team Members
-Developed by a team of four students.
