@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include "Song.h"
 using namespace std;
 #define int long long
 #define fast ios::sync_with_stdio(false); cin.tie(NULL);
@@ -6,23 +7,6 @@ using namespace std;
 bool isValid(int hours, int minutes, int seconds) {
     return ((hours>=0) &&(minutes>=0 && minutes<=59)&& (seconds>=0 && seconds<=59) ) ;
 }
-
-struct Song {
-    int songId;
-    string songName;
-    string artistName;
-    Song* left;
-    Song* right;
-    int songDuration;
-    Song (int songId , string songName, string artistName , int songDuration) {
-        this->songId = songId;
-        this->songName = songName;
-        this->artistName = artistName;
-        this->songDuration = songDuration;
-        left = nullptr;
-        right = nullptr;
-    }
-};
 
 signed main() {
     fast
