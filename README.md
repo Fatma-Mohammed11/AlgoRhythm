@@ -59,4 +59,3 @@ saving the playlist to a file. Changing the copy does not affect the playlist.
 - If a song is deleted from the search tree, also call `removeSong` here, so the
   two stay in sync.
 - Pass the playlist to functions by reference. Copying a playlist is not allowed.
-- The file contains no `main`, so it can be included in the main program.
