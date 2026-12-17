@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <random>
 
 struct Song {
     int id;
@@ -36,7 +38,7 @@ public:
     playlist(const playlist&) = delete;
     playlist& operator=(const playlist&) = delete;
 
-        bool addsong(Song song) {
+    bool addsong(Song song) {
         if (head != nullptr) {
             nodeptr p = head;
             do {
@@ -159,14 +161,29 @@ public:
         return false;
     }
 
+    void shuffle() {
+        if (head == nullptr || head->next == head) return;  
+
+        Song playing = current->song;                
+        std::vector<Song> songs = getSongs();
+
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::shuffle(songs.begin(), songs.end(), gen);   
+
+        while (head != nullptr) {                    
+            removeSong(head->song.id);
+        }
+        for (Song s : songs) {                       
+            addsong(s);
+        }
+
+        playSong(playing.id);                    
+    }
+
     ~playlist() {
         while (head != nullptr) {
             removeSong(head->song.id);
         }
     }
 };
-
-int main() {
-    
-    return 0;
-}
