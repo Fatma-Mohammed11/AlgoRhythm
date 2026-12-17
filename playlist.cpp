@@ -3,25 +3,16 @@
 #include <vector>
 #include <algorithm>
 #include <random>
-
-struct Song {
-    int id;
-    std::string title;
-    std::string artist;
-    int duration;       
-};
+#include "Song.h"
 
 struct Dnode {
     Song song;
     Dnode* next;
     Dnode* prev;
 
-    Dnode(Song s) {
-        song = s;
-        next = nullptr;
-        prev = nullptr;
-    }
-};
+    Dnode(Song s) : song(s), next(nullptr), prev(nullptr) {}
+    };
+
 typedef Dnode* nodeptr;
 
 class playlist {
@@ -42,7 +33,7 @@ public:
         if (head != nullptr) {
             nodeptr p = head;
             do {
-                if (p->song.id == song.id) {
+                if (p->song.songId == song.songId) {
                     return false;              
                 }
                 p = p->next;
@@ -76,9 +67,9 @@ public:
         int counter = 0;
         do {
             counter++;
-            std::cout << counter << ". " << p->song.title
-                      << " - " << p->song.artist
-                      << " (" << p->song.duration << " sec)" << std::endl;
+            std::cout << counter << ". " << p->song.songName
+                      << " - " << p->song.artistName
+                      << " (" << p->song.songDuration << " sec)" << std::endl;
             p = p->next;
         } while (p != head);
     }
@@ -89,7 +80,7 @@ public:
             return;
         }
         current = current->next;
-        std::cout << "Now playing: " << current->song.title << std::endl;
+        std::cout << "Now playing: " << current->song.songName << std::endl;
     }
 
     void previous() {
@@ -98,14 +89,14 @@ public:
             return;
         }
         current = current->prev;
-        std::cout << "Now playing: " << current->song.title << std::endl;
+        std::cout << "Now playing: " << current->song.songName << std::endl;
     }
 
     bool removeSong(int id) {
         if (head == nullptr) return false;
 
         nodeptr target = head;
-        while (target->song.id != id) {
+        while (target->song.songId != id) {
             target = target->next;
             if (target == head) return false;   
         }
@@ -152,7 +143,7 @@ public:
 
         nodeptr p = head;
         do {
-            if (p->song.id == id) {
+            if (p->song.songId == id) {
                 current = p;
                 return true;
             }
@@ -172,18 +163,18 @@ public:
         std::shuffle(songs.begin(), songs.end(), gen);   
 
         while (head != nullptr) {                    
-            removeSong(head->song.id);
+            removeSong(head->song.songId);
         }
         for (Song s : songs) {                       
             addsong(s);
         }
 
-        playSong(playing.id);                    
+        playSong(playing.songId);                    
     }
 
     ~playlist() {
         while (head != nullptr) {
-            removeSong(head->song.id);
+            removeSong(head->song.songId);
         }
     }
 };
