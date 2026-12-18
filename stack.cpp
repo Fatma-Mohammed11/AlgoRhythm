@@ -1,5 +1,3 @@
-// playbackHistory --> مسؤول عن التحكم في سجل تشغيل الأغاني
-
 #include <bits/stdc++.h>
 #include "Song.h"
 using namespace std;
