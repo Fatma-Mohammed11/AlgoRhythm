@@ -175,7 +175,7 @@ AlgoRhythm/
 | **Malak** | Stack and Playback History |
 | **Fatma** | Binary Search Tree |
 | **Mariam** | Main menu, system integration, file persistence, input validation |
-| **_Name_** | Circular Doubly Linked List (Playlist) |
+| **Adel** | Circular Doubly Linked List (Playlist) |
 
 ---
 
