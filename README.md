@@ -45,8 +45,7 @@ duration.
 playlist is empty, so check the result before using the song. Useful for the
 playback history.
 
-**getSongs**: Returns a copy of all the songs in playlist order. Useful for
-saving the playlist to a file. Changing the copy does not affect the playlist.
+**getSongsAt**: Returns a copy of song at a position in playlist order. Changing the copy does not affect the playlist.
 
 **isEmpty**: Tells whether the playlist has no songs.
 
