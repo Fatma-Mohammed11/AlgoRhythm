@@ -54,4 +54,15 @@ public:
             }
         }
     }
+    void inorder(BSTNode*current) {
+            if (current == nullptr) {return;}
+            inorder(current->left);
+            cout<<current->data.songId<<" "<<current->data.songName<<" "<<current->data.artistName<<" " <<current->data.songDuration<<endl;
+            inorder(current->right);
+        }
+    void display() {
+        BSTNode* current = root;
+        if (current == nullptr) {cout<<"No songs yet\n";return;}
+        inorder(current);
+    }
 };
