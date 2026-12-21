@@ -1,18 +1,20 @@
-#include <bits/stdc++.h>
-#include "PlaybackHistory.h"
+// source file for running functions
+
+#include <iostream>
+#include "PlayBack_History.h"
 using namespace std;
 
-Node::Node(int id, Node* n) {
+Node::Node(int id, Node* n) { // overloaded constructor in PlaybackHistory.h
     songId = id;
     next = n;
 }
 
-Stack::Stack() {
+Stack::Stack() { // Default constructor in PlaybackHistory.h
     head = nullptr;
     size = 0;
 }
 
-Stack::~Stack() {
+Stack::~Stack() { // Destructor in PlaybackHistory.h
     while (head != nullptr) {
         Node* tmp = head;
         head = head->next;
@@ -31,9 +33,9 @@ int Stack::pop() {
         return -1;
     }
 
-    Node* tmp = head;
-    int id = tmp->songId;
-    head = head->next;
+    Node* tmp = head; // تحتفظ ب عنوان اول نود داخل بوينتر قبل ما نمسحه
+    int id = tmp->songId; // تحتفظ ب رقم الاغنية داخل نس البوينتر قبل الحذف
+    head = head->next; // head is top of stack --> بشاور علي النود اللي بعدها
     delete tmp;
     size--;
     return id;
