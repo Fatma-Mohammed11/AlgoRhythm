@@ -1,7 +1,5 @@
 #ifndef ALGORHYTHM_SONGBST_H
 #define ALGORHYTHM_SONGBST_H
-#ifndef BST_H
-#define BST_H
 #include "Song.h"
 #include <iostream>
 #include <string>
