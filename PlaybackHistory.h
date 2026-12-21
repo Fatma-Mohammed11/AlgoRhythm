@@ -34,7 +34,6 @@ public:
 
 class PlaybackHistory {
 
-private:
     Stack historyStack;
     Stack undoStack;
 
