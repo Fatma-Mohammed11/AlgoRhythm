@@ -1,180 +1,191 @@
+#include "Playlist.h"
 #include <iostream>
-#include <string>
-#include <vector>
-#include <algorithm>
-#include <random>
-#include "Song.h"
+#include <cstdlib>     // rand, srand
+#include <ctime>       // time
 
-struct Dnode {
-    Song song;
-    Dnode* next;
-    Dnode* prev;
+// Returns the node with this ID, or nullptr if it does not exist.
+nodeptr playlist::findNode(int id) const {
+    if (head == nullptr) return nullptr;
+    nodeptr p = head;
+    do {
+        if (p->song.songId == id) return p;
+        p = p->next;
+    } while (p != head);
+    return nullptr;
+}
 
-    Dnode(Song s) : song(s), next(nullptr), prev(nullptr) {}
-    };
+// Creates an empty playlist.
+playlist::playlist() {
+    head = nullptr;
+    current = nullptr;
+}
 
-typedef Dnode* nodeptr;
+// Frees every node.
+playlist::~playlist() {
+    while (head != nullptr) {
+        removeSong(head->song.songId);
+    }
+}
 
-class playlist {
-private:
-    Dnode* head;
-    Dnode* current;
+// Adds a song at the end. Returns false if the ID already exists.
+bool playlist::addsong(Song song) {
+    if (findNode(song.songId) != nullptr) return false;
 
-public:
-    playlist() {
+    nodeptr newsong = new Dnode(song);
+
+    if (head == nullptr) {                  // empty list
+        head = newsong;
+        current = newsong;
+        newsong->next = newsong;
+        newsong->prev = newsong;
+    }
+    else {                                  // put it between tail and head
+        nodeptr tail = head->prev;
+        newsong->prev = tail;
+        newsong->next = head;
+        tail->next = newsong;
+        head->prev = newsong;
+    }
+    return true;
+}
+
+// Removes the song with this ID. Returns false if not found.
+bool playlist::removeSong(int id) {
+    nodeptr target = findNode(id);
+    if (target == nullptr) return false;
+
+    if (target->next == target) {           // only one song
         head = nullptr;
         current = nullptr;
     }
-    
-    playlist(const playlist&) = delete;
-    playlist& operator=(const playlist&) = delete;
+    else {
+        target->prev->next = target->next;  // neighbours skip the target
+        target->next->prev = target->prev;
+        if (target == head) head = target->next;
+        if (target == current) current = target->next;
+    }
+    delete target;
+    return true;
+}
 
-    bool addsong(Song song) {
-        if (head != nullptr) {
-            nodeptr p = head;
-            do {
-                if (p->song.songId == song.songId) {
-                    return false;              
-                }
-                p = p->next;
-            } while (p != head);
-        }
+// Makes the song with this ID the current one. False if not found.
+bool playlist::playSong(int id) {
+    nodeptr target = findNode(id);
+    if (target == nullptr) return false;
+    current = target;
+    return true;
+}
 
-        nodeptr newsong = new Dnode(song);
+// Moves to the next song (wraps from last to first) and prints it.
+void playlist::next() {
+    if (head == nullptr) {
+        std::cout << "Playlist is empty" << std::endl;
+        return;
+    }
+    current = current->next;
+    std::cout << "Now playing: " << current->song.songName << std::endl;
+}
 
-        if (head == nullptr) {
-            head = newsong;
-            current = newsong;
-            newsong->next = newsong;
-            newsong->prev = newsong;
-        }
-        else {
-            nodeptr tail = head->prev;
-            newsong->prev = tail;
-            newsong->next = head;
-            tail->next = newsong;
-            head->prev = newsong;
-        }
-        return true;                          
+// Moves to the previous song (wraps from first to last) and prints it.
+void playlist::previous() {
+    if (head == nullptr) {
+        std::cout << "Playlist is empty" << std::endl;
+        return;
+    }
+    current = current->prev;
+    std::cout << "Now playing: " << current->song.songName << std::endl;
+}
+
+// Prints all songs in playlist order.
+void playlist::display() const {
+    if (head == nullptr) {
+        std::cout << "No songs added yet" << std::endl;
+        return;
+    }
+    int counter = 0;
+    nodeptr p = head;
+    do {
+        counter++;
+        int sec = p->song.songDuration;
+        std::cout << counter << ". " << p->song.songName
+                  << " - " << p->song.artistName
+                  << " (" << sec / 60 << ":"
+                  << (sec % 60 < 10 ? "0" : "") << sec % 60 << ")"
+                  << " [ID " << p->song.songId << "]" << std::endl;
+        p = p->next;
+    } while (p != head);
+}
+
+// Copies the playing song into s. False if the playlist is empty.
+bool playlist::getCurrent(Song& s) const {
+    if (current == nullptr) return false;
+    s = current->song;
+    return true;
+}
+
+// Number of songs in the playlist.
+int playlist::getCount() const {
+    if (head == nullptr) return 0;
+    int count = 0;
+    nodeptr p = head;
+    do {
+        count++;
+        p = p->next;
+    } while (p != head);
+    return count;
+}
+
+// Copies the song at a position (0 = first) into out. False if out of range.
+bool playlist::getSongAt(int index, Song& out) const {
+    if (head == nullptr || index < 0) return false;
+    nodeptr p = head;
+    for (int i = 0; i < index; i++) {
+        p = p->next;
+        if (p == head) return false;        // index too big
+    }
+    out = p->song;
+    return true;
+}
+
+// True if there are no songs.
+bool playlist::isEmpty() const {
+    return head == nullptr;
+}
+
+// Randomly reorders the songs.
+// The song that is playing stays the same.
+void playlist::shuffle() {
+    int count = getCount();
+    if (count < 2) return;
+
+    static bool seeded = false;             // seed the random numbers once
+    if (!seeded) {
+        srand(time(0));
+        seeded = true;
     }
 
-    void display() {
-        if (head == nullptr) {
-            std::cout << "No songs added yet" << std::endl;
-            return;
-        }
-        nodeptr p = head;
-        int counter = 0;
-        do {
-            counter++;
-            std::cout << counter << ". " << p->song.songName
-                      << " - " << p->song.artistName
-                      << " (" << p->song.songDuration << " sec)" << std::endl;
-            p = p->next;
-        } while (p != head);
+    // store every node pointer in an array
+    nodeptr* arr = new nodeptr[count];
+    nodeptr p = head;
+    for (int i = 0; i < count; i++) {
+        arr[i] = p;
+        p = p->next;
     }
 
-    void next() {
-        if (head == nullptr) {
-            std::cout << "Playlist is empty" << std::endl;
-            return;
-        }
-        current = current->next;
-        std::cout << "Now playing: " << current->song.songName << std::endl;
+    // shuffle the array: swap each position with a random earlier one
+    for (int i = count - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        nodeptr temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
     }
 
-    void previous() {
-        if (head == nullptr) {
-            std::cout << "Playlist is empty" << std::endl;
-            return;
-        }
-        current = current->prev;
-        std::cout << "Now playing: " << current->song.songName << std::endl;
+    // relink the nodes in the new order (still a circle)
+    for (int i = 0; i < count; i++) {
+        arr[i]->next = arr[(i + 1) % count];
+        arr[i]->prev = arr[(i - 1 + count) % count];
     }
+    head = arr[0];
 
-    bool removeSong(int id) {
-        if (head == nullptr) return false;
-
-        nodeptr target = head;
-        while (target->song.songId != id) {
-            target = target->next;
-            if (target == head) return false;   
-        }
-
-        if (target->next == target) {          
-            head = nullptr;
-            current = nullptr;
-        }
-        else {
-            target->prev->next = target->next;
-            target->next->prev = target->prev;
-            if (target == head) head = target->next;
-            if (target == current) current = target->next;
-        }
-
-        delete target;
-        return true;
-    }
-
-    bool getCurrent(Song& s) {
-        if (current == nullptr) return false;
-        s = current->song;
-        return true;
-    }
-
-    std::vector<Song> getSongs() {
-        std::vector<Song> songs;
-        if (head == nullptr) return songs;
-
-        nodeptr p = head;
-        do {
-            songs.push_back(p->song);
-            p = p->next;
-        } while (p != head);
-        return songs;
-    }
-
-    bool isEmpty() {
-        return head == nullptr;
-    }
-
-    bool playSong(int id) {
-        if (head == nullptr) return false;
-
-        nodeptr p = head;
-        do {
-            if (p->song.songId == id) {
-                current = p;
-                return true;
-            }
-            p = p->next;
-        } while (p != head);
-        return false;
-    }
-
-    void shuffle() {
-        if (head == nullptr || head->next == head) return;  
-
-        Song playing = current->song;                
-        std::vector<Song> songs = getSongs();
-
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::shuffle(songs.begin(), songs.end(), gen);   
-
-        while (head != nullptr) {                    
-            removeSong(head->song.songId);
-        }
-        for (Song s : songs) {                       
-            addsong(s);
-        }
-
-        playSong(playing.songId);                    
-    }
-
-    ~playlist() {
-        while (head != nullptr) {
-            removeSong(head->song.songId);
-        }
-    }
-};
+    delete[] arr;                           // free the temporary array
+}
