@@ -65,4 +65,31 @@ public:
         if (current == nullptr) {cout<<"No songs yet\n";return;}
         inorder(current);
     }
+    bool searchHelper(BSTNode* current, string songname) {
+        if (current == nullptr)
+            return false;
+
+        if (searchHelper(current->left, songname))
+            return true;
+
+
+        if (current->data.songName == songname)
+            return true;
+
+
+        if (searchHelper(current->right, songname))
+            return true;
+
+        return false;
+    }
+
+    void search(string songname) {
+        if (searchHelper(root, songname)) {
+            cout << "Song Found!" << endl;
+        }
+        else {
+            cout << "Song Not Found!" << endl;
+        }
+    }
+
 };
