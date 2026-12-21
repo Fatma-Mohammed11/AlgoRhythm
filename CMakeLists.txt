@@ -3,4 +3,5 @@ project(AlgoRhythm)
 
 set(CMAKE_CXX_STANDARD 17)
 
-add_executable(AlgoRhythm SongBST.cpp)
+add_executable(AlgoRhythm SongBST.cpp
+)

@@ -1,33 +1,57 @@
-#include <bits/stdc++.h>
 #include "Song.h"
+#include <iostream>
+#include <string>
 using namespace std;
-#define int long long
-#define fast ios::sync_with_stdio(false); cin.tie(NULL);
 
-bool isValid(int hours, int minutes, int seconds) {
-    return ((hours>=0) &&(minutes>=0 && minutes<=59)&& (seconds>=0 && seconds<=59) ) ;
-}
+// Node خاصة بالشجرة: بتشيل الأغنية + pointers الشمال واليمين
+struct BSTNode {
+    Song data;
+    BSTNode* left;
+    BSTNode* right;
 
-signed main() {
-    fast
+    BSTNode(const Song& s) : data(s), left(nullptr), right(nullptr) {}
+};
 
-    int Id ,SDHours, SDMinutes , SDSeconds ;cin>>Id>>SDHours>>SDMinutes>>SDSeconds ;
-    string Sname,Aname;
-    cin.ignore();
-    getline(cin,Sname),getline(cin,Aname);
-    int sd=0;
-    if (!isValid(SDHours,SDMinutes,SDSeconds)) {
-        cout<<"Invalid Duration"<<endl;
-        return 0;
+class SongBST {
+private:
+    BSTNode* root;
+
+public:
+    SongBST() {
+        root = nullptr;
     }
-    else  {
-        sd+=((SDHours*3600)+(SDMinutes*60)+SDSeconds);
-        if (sd<=0) {
-            cout<<"Invalid Duration"<<endl;
-            return 0;
+
+    void insert(int songId, string songName, string artistName, int songDuration) {
+        Song newSong(songId, songName, artistName, songDuration);
+
+        if (root == nullptr) {
+            root = new BSTNode(newSong);
+            cout << "Song added successfully\n";
+            return;
+        }
+
+        BSTNode* current = root;
+        while (true) {
+            if (current->data.songId == songId) {
+                cout << "Duplicate ID\n";
+                return;
+            }
+            else if (current->data.songId > songId) {
+                if (current->left == nullptr) {
+                    current->left = new BSTNode(newSong);
+                    cout << "Song added successfully\n";
+                    return;
+                }
+                current = current->left;
+            }
+            else {
+                if (current->right == nullptr) {
+                    current->right = new BSTNode(newSong);
+                    cout << "Song added successfully\n";
+                    return;
+                }
+                current = current->right;
+            }
         }
     }
-    Song* root = new Song(Id,Sname,Aname,sd);
-    delete root;
-    return 0;
-}
+};
